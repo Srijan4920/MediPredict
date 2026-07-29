@@ -1,0 +1,502 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+.db{background:var(--surface-0);min-height:700px}
+.topbar{background:#0B84F3;padding:10px 18px;display:flex;align-items:center;justify-content:space-between}
+.topbar-title{font-size:14px;font-weight:500;color:#fff;display:flex;align-items:center;gap:8px}
+.topbar-meta{font-size:11px;color:rgba(255,255,255,.75);display:flex;align-items:center;gap:12px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;display:inline-block;margin-right:4px}
+.nav{display:flex;background:var(--surface-2);border-bottom:0.5px solid var(--border)}
+.nb{padding:8px 13px;font-size:11px;font-weight:500;border:none;background:none;cursor:pointer;color:var(--text-secondary);border-bottom:2px solid transparent;white-space:nowrap;transition:.12s}
+.nb.on{color:#0B84F3;border-bottom-color:#0B84F3}
+.layout{display:flex;min-height:640px}
+.sb{width:170px;background:var(--surface-2);border-right:0.5px solid var(--border);padding:10px;flex-shrink:0;overflow-y:auto}
+.sb-section{font-size:10px;font-weight:500;color:var(--text-muted);letter-spacing:.06em;text-transform:uppercase;margin:10px 0 5px;padding-bottom:3px;border-bottom:0.5px solid var(--border)}
+.sb-section:first-child{margin-top:0}
+.chip{display:block;width:100%;text-align:left;padding:5px 8px;font-size:11px;border-radius:6px;border:none;background:none;cursor:pointer;color:var(--text-secondary);margin-bottom:2px;transition:.1s}
+.chip:hover{background:var(--surface-1)}
+.chip.on{background:#0B84F315;color:#0B84F3;font-weight:500}
+.reset-btn{width:100%;margin-top:10px;padding:6px 8px;font-size:11px;border-radius:6px;border:0.5px solid var(--border-strong);background:none;cursor:pointer;color:var(--text-secondary);display:flex;align-items:center;justify-content:center;gap:5px}
+.reset-btn:hover{background:var(--bg-danger);color:var(--text-danger)}
+.main{flex:1;padding:14px;overflow:hidden;min-width:0}
+.pg{display:none}.pg.on{display:block}
+.krow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.krow8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.kc{background:var(--surface-2);border:0.5px solid var(--border);border-radius:10px;padding:10px 12px;position:relative;overflow:hidden}
+.kc::after{content:'';position:absolute;top:0;left:0;width:3px;height:100%;border-radius:2px 0 0 2px}
+.kc.bl::after{background:#0B84F3}.kc.tl::after{background:#14B8A6}.kc.or::after{background:#F97316}.kc.gn::after{background:#10B981}.kc.rd::after{background:#EF4444}.kc.pu::after{background:#8B5CF6}
+.kl{font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:3px}
+.kv{font-size:18px;font-weight:500;color:var(--text-primary);line-height:1}
+.ks{font-size:10px;margin-top:3px;font-weight:500}
+.ks.up{color:#10B981}.ks.dn{color:#EF4444}.ks.nt{color:var(--text-muted)}
+.gc{display:grid;gap:8px;margin-bottom:8px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.g21{grid-template-columns:2fr 1fr}
+.cc{background:var(--surface-2);border:0.5px solid var(--border);border-radius:10px;padding:12px}
+.ct{font-size:11px;font-weight:500;color:var(--text-secondary);margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.ct .dot{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+.ai-box{background:var(--surface-2);border:0.5px solid var(--border-accent);border-radius:10px;padding:12px}
+.ai-row{display:flex;gap:7px;align-items:flex-start;margin-bottom:7px}
+.ai-row:last-child{margin-bottom:0}
+.ai-icon{font-size:13px;flex-shrink:0;margin-top:1px}
+.ai-txt{font-size:11px;color:var(--text-secondary);line-height:1.5}
+.ai-txt b{color:var(--text-primary);font-weight:500}
+.hbar{display:flex;flex-direction:column;gap:4px}
+.hbr{display:flex;align-items:center;gap:6px;font-size:10px}
+.hbl{width:95px;text-align:right;color:var(--text-muted);flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbt{flex:1;height:16px;background:var(--surface-1);border-radius:3px;overflow:hidden}
+.hbf{height:100%;border-radius:3px;display:flex;align-items:center;justify-content:flex-end;padding-right:4px;font-size:9px;font-weight:500;color:#fff;min-width:20px}
+.lrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;font-size:10px;color:var(--text-secondary)}
+.lrow span{display:flex;align-items:center;gap:3px}
+.lrow .sw{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.mat{width:100%;font-size:10px;border-collapse:collapse}
+.mat th{font-weight:500;color:var(--text-muted);padding:3px 6px;border-bottom:0.5px solid var(--border);text-align:left;font-size:10px}
+.mat td{padding:3px 6px;border-bottom:0.5px solid var(--border);font-size:10px}
+.pill{display:inline-block;padding:1px 6px;border-radius:999px;font-size:9px;font-weight:500}
+.pr{background:#10B98115;color:#059669}.pi{background:#F9731615;color:#D97706}.pc{background:#EF444415;color:#DC2626}
+.dq{background:var(--surface-1);border-radius:8px;padding:8px;margin-top:12px}
+.dq-title{font-size:9px;font-weight:500;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.dq-row{font-size:10px;color:var(--text-secondary);display:flex;justify-content:space-between;margin-bottom:2px}
+.dq-row b{font-weight:500;color:var(--text-primary)}
+.tm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.tm-cell{border-radius:5px;padding:7px;display:flex;flex-direction:column;justify-content:space-between;min-height:45px}
+.tm-l{font-size:9px;font-weight:500;color:#fff;margin-bottom:2px}
+.tm-v{font-size:11px;font-weight:500;color:#fff}
+</style>
+
+<div class="db">
+<div class="topbar">
+  <div class="topbar-title"><i class="ti ti-building-hospital" aria-hidden="true" style="font-size:16px"></i>Hospital Analytics Executive Dashboard · India</div>
+  <div class="topbar-meta"><span><span class="live-dot"></span>Live</span><span id="filt-status">All patients · 2,500 records</span><span>FY 2025–26</span></div>
+</div>
+
+<div class="nav">
+  <button class="nb on" onclick="goPage(0)"><i class="ti ti-layout-dashboard" style="font-size:11px;margin-right:3px" aria-hidden="true"></i>Executive Overview</button>
+  <button class="nb" onclick="goPage(1)"><i class="ti ti-coin" style="font-size:11px;margin-right:3px" aria-hidden="true"></i>Financial</button>
+  <button class="nb" onclick="goPage(2)"><i class="ti ti-stethoscope" style="font-size:11px;margin-right:3px" aria-hidden="true"></i>Clinical</button>
+  <button class="nb" onclick="goPage(3)"><i class="ti ti-mood-smile" style="font-size:11px;margin-right:3px" aria-hidden="true"></i>Patient Experience</button>
+  <button class="nb" onclick="goPage(4)"><i class="ti ti-chart-arrows" style="font-size:11px;margin-right:3px" aria-hidden="true"></i>Operational</button>
+</div>
+
+<div class="layout">
+<div class="sb">
+  <div class="sb-section">Gender</div>
+  <button class="chip on" onclick="setSlicer('gender','All',this)">All</button>
+  <button class="chip" onclick="setSlicer('gender','Male',this)">Male</button>
+  <button class="chip" onclick="setSlicer('gender','Female',this)">Female</button>
+
+  <div class="sb-section">Age Group</div>
+  <button class="chip on" onclick="setSlicer('age','All',this)">All</button>
+  <button class="chip" onclick="setSlicer('age','Young Adult',this)">Young Adult</button>
+  <button class="chip" onclick="setSlicer('age','Adult',this)">Adult</button>
+  <button class="chip" onclick="setSlicer('age','Middle Age',this)">Middle Age</button>
+  <button class="chip" onclick="setSlicer('age','Senior Citizen',this)">Senior Citizen</button>
+
+  <div class="sb-section">Outcome</div>
+  <button class="chip on" onclick="setSlicer('outcome','All',this)">All</button>
+  <button class="chip" onclick="setSlicer('outcome','Recovered',this)">Recovered</button>
+  <button class="chip" onclick="setSlicer('outcome','Improved',this)">Improved</button>
+  <button class="chip" onclick="setSlicer('outcome','Critical',this)">Critical</button>
+
+  <div class="sb-section">Readmission</div>
+  <button class="chip on" onclick="setSlicer('readm','All',this)">All</button>
+  <button class="chip" onclick="setSlicer('readm','Yes',this)">Yes</button>
+  <button class="chip" onclick="setSlicer('readm','No',this)">No</button>
+
+  <div class="sb-section">Stay Category</div>
+  <button class="chip on" onclick="setSlicer('stay','All',this)">All</button>
+  <button class="chip" onclick="setSlicer('stay','Short Stay',this)">Short Stay</button>
+  <button class="chip" onclick="setSlicer('stay','Medium Stay',this)">Medium Stay</button>
+  <button class="chip" onclick="setSlicer('stay','Long Stay',this)">Long Stay</button>
+
+  <div class="sb-section">Satisfaction</div>
+  <button class="chip on" onclick="setSlicer('sat','All',this)">All</button>
+  <button class="chip" onclick="setSlicer('sat','Excellent',this)">Excellent</button>
+  <button class="chip" onclick="setSlicer('sat','Good',this)">Good</button>
+  <button class="chip" onclick="setSlicer('sat','Average',this)">Average</button>
+  <button class="chip" onclick="setSlicer('sat','Poor',this)">Poor</button>
+  <button class="chip" onclick="setSlicer('sat','Very Poor',this)">Very Poor</button>
+
+  <button class="reset-btn" onclick="resetAll()"><i class="ti ti-refresh" style="font-size:12px" aria-hidden="true"></i>Reset filters</button>
+
+  <div class="dq">
+    <div class="dq-title">Data quality</div>
+    <div class="dq-row">Total records <b>2,500</b></div>
+    <div class="dq-row">Missing values <b style="color:#10B981">41</b></div>
+    <div class="dq-row">Duplicates <b style="color:#10B981">0</b></div>
+    <div class="dq-row">Completeness <b style="color:#10B981">98.4%</b></div>
+    <div class="dq-row">Accuracy <b style="color:#10B981">97.1%</b></div>
+  </div>
+</div>
+
+<div class="main">
+
+<div class="pg on" id="pg0">
+  <div class="krow8" id="kpi0"></div>
+  <div class="gc g3" style="margin-bottom:8px">
+    <div class="cc"><div class="ct"><span class="dot" style="background:#0B84F3"></span>Patient distribution by gender</div><div id="lgGender" class="lrow"></div><div style="position:relative;height:140px"><canvas id="cGender" role="img" aria-label="Donut chart: patient distribution by gender">Gender distribution</canvas></div></div>
+    <div class="cc"><div class="ct"><span class="dot" style="background:#F97316"></span>Patients by age group</div><div style="position:relative;height:160px"><canvas id="cAge" role="img" aria-label="Column chart: patients by age group">Age group distribution</canvas></div></div>
+    <div class="cc"><div class="ct"><span class="dot" style="background:#10B981"></span>Outcome analysis</div><div id="lgOutcome" class="lrow"></div><div style="position:relative;height:140px"><canvas id="cOutcome" role="img" aria-label="Donut chart: outcome distribution">Outcome distribution</canvas></div></div>
+  </div>
+  <div class="gc g21">
+    <div class="cc"><div class="ct"><span class="dot" style="background:#8B5CF6"></span>Satisfaction score distribution</div><div style="position:relative;height:130px"><canvas id="cSatDist" role="img" aria-label="Bar chart: satisfaction distribution">Satisfaction distribution</canvas></div></div>
+    <div class="ai-box">
+      <div class="ct" style="margin-bottom:8px"><i class="ti ti-bulb" style="color:#0B84F3;font-size:13px" aria-hidden="true"></i>AI key insights</div>
+      <div id="ai0"></div>
+    </div>
+  </div>
+</div>
+
+<div class="pg" id="pg1">
+  <div class="krow" id="kpi1"></div>
+  <div class="gc g2" style="margin-bottom:8px">
+    <div class="cc"><div class="ct"><span class="dot" style="background:#0B84F3"></span>Revenue by medical condition (₹)</div><div id="revCond" class="hbar"></div></div>
+    <div class="cc"><div class="ct"><span class="dot" style="background:#14B8A6"></span>Revenue by procedure — treemap (₹)</div><div class="tm-grid" id="tmProc"></div></div>
+  </div>
+  <div class="gc g2">
+    <div class="cc"><div class="ct"><span class="dot" style="background:#F97316"></span>Avg treatment cost by procedure (₹)</div><div style="position:relative;height:180px"><canvas id="cCostProc" role="img" aria-label="Column chart: average cost by procedure in INR">Average cost per procedure in ₹</canvas></div></div>
+    <div class="cc"><div class="ct"><span class="dot" style="background:#10B981"></span>Revenue contribution %</div><div id="lgRevContrib" class="lrow"></div><div style="position:relative;height:155px"><canvas id="cRevContrib" role="img" aria-label="Donut: revenue contribution by procedure">Revenue contribution</canvas></div></div>
+  </div>
+</div>
+
+<div class="pg" id="pg2">
+  <div class="krow" id="kpi2"></div>
+  <div class="gc g2" style="margin-bottom:8px">
+    <div class="cc"><div class="ct"><span class="dot" style="background:#0B84F3"></span>Condition-wise patient count</div><div id="condPat" class="hbar"></div></div>
+    <div class="cc"><div class="ct"><span class="dot" style="background:#10B981"></span>Recovery rate by condition</div><div style="position:relative;height:200px"><canvas id="cRecov" role="img" aria-label="Column chart: recovery rate by condition">Recovery rate by condition</canvas></div></div>
+  </div>
+  <div class="gc g2">
+    <div class="cc"><div class="ct"><span class="dot" style="background:#EF4444"></span>Readmission heatmap by condition</div><div id="readmHeat"></div></div>
+    <div class="cc"><div class="ct"><span class="dot" style="background:#14B8A6"></span>Outcome matrix</div><table class="mat"><thead><tr><th>Condition</th><th style="text-align:center">Recovered</th><th style="text-align:center">Improved</th><th style="text-align:center">Critical</th></tr></thead><tbody id="outcomeMatrix"></tbody></table></div>
+  </div>
+</div>
+
+<div class="pg" id="pg3">
+  <div class="krow" id="kpi3"></div>
+  <div class="gc g2" style="margin-bottom:8px">
+    <div class="cc"><div class="ct"><span class="dot" style="background:#0B84F3"></span>Satisfaction by condition (heatmap)</div><div id="satCondHeat"></div></div>
+    <div class="cc"><div class="ct"><span class="dot" style="background:#14B8A6"></span>Satisfaction by procedure</div><div id="satProc" class="hbar"></div></div>
+  </div>
+  <div class="gc g3">
+    <div class="cc"><div class="ct"><span class="dot" style="background:#F97316"></span>Satisfaction by age group</div><div style="position:relative;height:145px"><canvas id="cSatAge" role="img" aria-label="Column chart: satisfaction by age group">Satisfaction by age group</canvas></div></div>
+    <div class="cc"><div class="ct"><span class="dot" style="background:#10B981"></span>Satisfaction by gender</div><div id="lgSatGender" class="lrow"></div><div style="position:relative;height:120px"><canvas id="cSatGender" role="img" aria-label="Donut: satisfaction by gender">Satisfaction by gender</canvas></div></div>
+    <div class="cc"><div class="ct"><span class="dot" style="background:#8B5CF6"></span>Satisfaction vs length of stay</div><div style="position:relative;height:145px"><canvas id="cSatLos" role="img" aria-label="Scatter plot: satisfaction vs LOS">Satisfaction vs length of stay scatter</canvas></div></div>
+  </div>
+</div>
+
+<div class="pg" id="pg4">
+  <div class="krow" id="kpi4"></div>
+  <div class="gc g2" style="margin-bottom:8px">
+    <div class="cc"><div class="ct"><span class="dot" style="background:#0B84F3"></span>Length of stay by condition (days)</div><div id="losCond" class="hbar"></div></div>
+    <div class="cc"><div class="ct"><span class="dot" style="background:#14B8A6"></span>Length of stay by procedure (days)</div><div style="position:relative;height:200px"><canvas id="cLosProc" role="img" aria-label="Column chart: LOS by procedure">LOS by procedure</canvas></div></div>
+  </div>
+  <div class="gc g2">
+    <div class="cc"><div class="ct"><span class="dot" style="background:#F97316"></span>Readmission analysis — 100% stacked</div><div style="position:relative;height:180px"><canvas id="cReadmStack" role="img" aria-label="100% stacked bar: readmission by condition">Readmission analysis</canvas></div></div>
+    <div class="ai-box">
+      <div class="ct" style="margin-bottom:8px"><i class="ti ti-bulb" style="color:#0B84F3;font-size:13px" aria-hidden="true"></i>Efficiency recommendations</div>
+      <div id="ai4"></div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const CONDITIONS=['Hypertension','Diabetes','Cardiac Disease','Neurology','Orthopedics','Oncology','Respiratory','Appendicitis'];
+const PROCEDURES=['Cardiac Surgery','Appendectomy','Chemotherapy','MRI Scan','Knee Replacement','Blood Transfusion','Dialysis','Radiation Therapy'];
+const AGES=['Young Adult','Adult','Middle Age','Senior Citizen'];
+const SAT_NUMS=[5,4,3,2,1];
+const COLORS8=['#2a78d6','#1baf7a','#eda100','#008300','#4a3aa7','#e34948','#e87ba4','#eb6834'];
+
+/* ── Indian Rupee realistic cost base (₹) ── */
+const condBaseCost=[185000,110000,235000,155000,145000,210000,95000,75000];
+const condBaseLoS=[7.8,6.2,8.4,9.1,5.2,8.8,6.5,2.8];
+const condRecovRate=[0.58,0.72,0.62,0.54,0.83,0.47,0.77,0.92];
+const condReadmRate=[0.224,0.152,0.186,0.198,0.082,0.124,0.141,0.048];
+const condSatBase=[3.5,3.8,3.6,3.4,4.4,3.2,3.9,4.3];
+const procSatBase=[3.8,4.2,3.1,4.0,4.4,3.7,3.5,3.3];
+const procCostBase=[240000,75000,210000,52000,155000,35000,140000,190000];
+const procLoSBase=[8.2,2.8,9.4,1.2,6.8,3.6,7.4,8.8];
+
+function rng(seed){let s=seed;return()=>{s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/4294967296}}
+const r=rng(42);
+const condWeights=[18,15,12,12,11,10,9,13];
+const condCumW=condWeights.reduce((a,v,i)=>{a.push((a[i-1]||0)+v);return a},[]);
+const totalW=condCumW[condCumW.length-1];
+function pickW(cum,tot){const x=r()*tot;return cum.findIndex(c=>x<c)}
+const procWeights=[10,16,9,14,11,12,11,17];
+const procCumW=procWeights.reduce((a,v,i)=>{a.push((a[i-1]||0)+v);return a},[]);
+const totalPW=procCumW[procCumW.length-1];
+
+const DATA=[];
+for(let i=0;i<2500;i++){
+  const age=Math.round(18+r()*62);
+  const ag=age<=30?'Young Adult':age<=45?'Adult':age<=60?'Middle Age':'Senior Citizen';
+  const g=r()<0.512?'Male':'Female';
+  const ci=pickW(condCumW,totalW);
+  const pi=pickW(procCumW,totalPW);
+  const los=Math.max(1,Math.round(condBaseLoS[ci]+(r()-0.5)*3));
+  const stay=los<=3?'Short Stay':los<=7?'Medium Stay':'Long Stay';
+  const rv=r();
+  const outcome=rv<condRecovRate[ci]?'Recovered':rv<condRecovRate[ci]+0.22?'Improved':'Critical';
+  const readm=r()<condReadmRate[ci]?'Yes':'No';
+  const satRaw=condSatBase[ci]+(r()-0.5)*1.8+(procSatBase[pi]-3.7)*0.3+(ag==='Senior Citizen'?-0.3:ag==='Young Adult'?0.2:0);
+  const sat=Math.max(1,Math.min(5,Math.round(satRaw)));
+  const satCat=sat===5?'Excellent':sat===4?'Good':sat===3?'Average':sat===2?'Poor':'Very Poor';
+  const cost=Math.round(condBaseCost[ci]*(0.8+r()*0.6)+(age>60?15000:0));
+  const revenue=Math.round(cost*(1.15+r()*0.25));
+  DATA.push({age,ag,g,ci,pi,los,stay,outcome,readm,sat,satCat,cost,revenue});
+}
+
+const filters={gender:'All',age:'All',outcome:'All',readm:'All',stay:'All',sat:'All'};
+let charts={};
+
+function getFiltered(){
+  return DATA.filter(d=>
+    (filters.gender==='All'||d.g===filters.gender)&&
+    (filters.age==='All'||d.ag===filters.age)&&
+    (filters.outcome==='All'||d.outcome===filters.outcome)&&
+    (filters.readm==='All'||d.readm===filters.readm)&&
+    (filters.stay==='All'||d.stay===filters.stay)&&
+    (filters.sat==='All'||d.satCat===filters.sat)
+  );
+}
+
+function setSlicer(key,val,btn){
+  filters[key]=val;
+  btn.closest('.sb').querySelectorAll('.chip').forEach(c=>{
+    if(c.getAttribute('onclick')&&c.getAttribute('onclick').includes(`'${key}'`))c.classList.remove('on');
+  });
+  btn.classList.add('on');
+  update();
+}
+
+function resetAll(){
+  Object.keys(filters).forEach(k=>filters[k]='All');
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  document.querySelectorAll('.chip').forEach(c=>{if(c.textContent.trim()==='All')c.classList.add('on')});
+  update();
+}
+
+function goPage(n){
+  document.querySelectorAll('.pg').forEach((p,i)=>p.classList.toggle('on',i===n));
+  document.querySelectorAll('.nb').forEach((b,i)=>b.classList.toggle('on',i===n));
+}
+
+/* ── Indian number formatting ── */
+function fmtINR(v){
+  if(v>=1e7)return'₹'+(v/1e7).toFixed(2)+' Cr';
+  if(v>=1e5)return'₹'+(v/1e5).toFixed(2)+' L';
+  if(v>=1000)return'₹'+(v/1000).toFixed(1)+' K';
+  return'₹'+Math.round(v);
+}
+function fmtINRshort(v){
+  if(v>=1e7)return'₹'+(v/1e7).toFixed(1)+'Cr';
+  if(v>=1e5)return'₹'+(v/1e5).toFixed(1)+'L';
+  return'₹'+(v/1000).toFixed(0)+'K';
+}
+function fmtPct(v){return v.toFixed(1)+'%'}
+function fmtN(v){return v.toLocaleString('en-IN')}
+
+function aggByCond(fd){
+  return CONDITIONS.map((_,ci)=>{
+    const rows=fd.filter(d=>d.ci===ci);
+    const n=rows.length;
+    return{
+      n,
+      rev:rows.reduce((a,d)=>a+d.revenue,0),
+      cost:n?rows.reduce((a,d)=>a+d.cost,0)/n:0,
+      los:n?rows.reduce((a,d)=>a+d.los,0)/n:0,
+      recovered:rows.filter(d=>d.outcome==='Recovered').length,
+      improved:rows.filter(d=>d.outcome==='Improved').length,
+      critical:rows.filter(d=>d.outcome==='Critical').length,
+      readm:rows.filter(d=>d.readm==='Yes').length,
+      sat:n?rows.reduce((a,d)=>a+d.sat,0)/n:0
+    };
+  });
+}
+function aggByProc(fd){
+  return PROCEDURES.map((_,pi)=>{
+    const rows=fd.filter(d=>d.pi===pi);
+    const n=rows.length;
+    return{
+      n,
+      rev:rows.reduce((a,d)=>a+d.revenue,0),
+      cost:n?rows.reduce((a,d)=>a+d.cost,0)/n:0,
+      los:n?rows.reduce((a,d)=>a+d.los,0)/n:0,
+      sat:n?rows.reduce((a,d)=>a+d.sat,0)/n:0
+    };
+  });
+}
+
+function mkKPI(elId,items){
+  const el=document.getElementById(elId);
+  if(!el)return;
+  el.innerHTML=items.map(it=>`<div class="kc ${it.c}"><div class="kl">${it.l}</div><div class="kv">${it.v}</div><div class="ks ${it.sc}">${it.s}</div></div>`).join('');
+}
+
+function mkHbar(elId,labels,values,color,fmt,maxV){
+  const el=document.getElementById(elId);
+  if(!el)return;
+  const mx=maxV||Math.max(...values,1);
+  el.innerHTML=labels.map((l,i)=>{
+    const pct=Math.round(values[i]/mx*100);
+    const dsp=fmt?fmt(values[i]):values[i];
+    const col=Array.isArray(color)?color[i%color.length]:color;
+    return`<div class="hbr"><div class="hbl" title="${l}">${l}</div><div class="hbt"><div class="hbf" style="width:${pct}%;background:${col}">${dsp}</div></div></div>`;
+  }).join('');
+}
+
+function mkHeat(elId,labels,values,lo,hi,cLo,cHi){
+  const el=document.getElementById(elId);
+  if(!el)return;
+  el.innerHTML='<div style="display:flex;flex-direction:column;gap:3px">'+labels.map((l,i)=>{
+    const norm=hi>lo?(values[i]-lo)/(hi-lo):0.5;
+    const lerp=(a,b,t)=>Math.round(parseInt(a,16)*(1-t)+parseInt(b,16)*t);
+    const rr=lerp(cLo.slice(1,3),cHi.slice(1,3),norm),gg=lerp(cLo.slice(3,5),cHi.slice(3,5),norm),bb=lerp(cLo.slice(5,7),cHi.slice(5,7),norm);
+    return`<div style="display:flex;align-items:center;gap:6px"><div style="font-size:10px;color:var(--text-muted);width:90px;text-align:right;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l}</div><div style="flex:1;height:20px;background:rgb(${rr},${gg},${bb});border-radius:3px;display:flex;align-items:center;padding-left:6px"><span style="font-size:9px;font-weight:500;color:#fff">${typeof values[i]==='number'?values[i].toFixed(1):values[i]}</span></div></div>`;
+  }).join('')+'</div>';
+}
+
+function destroyChart(id){if(charts[id]){charts[id].destroy();charts[id]=null}}
+function mkChart(id,config){destroyChart(id);const cv=document.getElementById(id);if(!cv)return;charts[id]=new Chart(cv,config)}
+
+function update(){
+  const fd=getFiltered();
+  const n=fd.length;
+  const totalRev=fd.reduce((a,d)=>a+d.revenue,0);
+  const avgCost=n?fd.reduce((a,d)=>a+d.cost,0)/n:0;
+  const avgLos=n?fd.reduce((a,d)=>a+d.los,0)/n:0;
+  const recovered=fd.filter(d=>d.outcome==='Recovered').length;
+  const improved=fd.filter(d=>d.outcome==='Improved').length;
+  const critical=fd.filter(d=>d.outcome==='Critical').length;
+  const readmCount=fd.filter(d=>d.readm==='Yes').length;
+  const avgSat=n?fd.reduce((a,d)=>a+d.sat,0)/n:0;
+  const recovRate=n?recovered/n*100:0;
+  const readmRate=n?readmCount/n*100:0;
+  const effScore=Math.round(100-(readmRate*2)-(Math.max(0,avgLos-5)*3)+(recovRate*0.3));
+  const revPerPt=n?totalRev/n:0;
+  const costPerDay=avgLos>0?avgCost/avgLos:0;
+
+  document.getElementById('filt-status').textContent=`${fmtN(n)} patients · ${fmtINR(totalRev)} revenue`;
+
+  const ca=aggByCond(fd);
+  const pa=aggByProc(fd);
+
+  /* PAGE 1 – Executive Overview */
+  mkKPI('kpi0',[
+    {l:'Total patients',v:fmtN(n),s:'Active cohort',sc:'nt',c:'bl'},
+    {l:'Total revenue',v:fmtINR(totalRev),s:'<i class="ti ti-trending-up" style="font-size:10px"></i> +11.3% YoY',sc:'up',c:'tl'},
+    {l:'Recovery rate',v:fmtPct(recovRate),s:recovRate>65?'Above target':'Below target',sc:recovRate>65?'up':'dn',c:'gn'},
+    {l:'Readmission rate',v:fmtPct(readmRate),s:readmRate<12?'Below threshold':'Exceeds 12%',sc:readmRate<12?'up':'dn',c:'rd'},
+    {l:'Avg treatment cost',v:fmtINR(avgCost),s:'Per patient',sc:'nt',c:'or'},
+    {l:'Avg satisfaction',v:avgSat.toFixed(1)+' / 5',s:avgSat>=4?'Good':avgSat>=3?'Average':'Needs attention',sc:avgSat>=4?'up':avgSat>=3?'nt':'dn',c:'bl'},
+    {l:'Avg length of stay',v:avgLos.toFixed(1)+' days',s:avgLos<7?'Improving':'Watch',sc:avgLos<7?'up':'dn',c:'tl'},
+    {l:'Efficiency score',v:Math.max(0,effScore),s:effScore>70?'Good performance':'Needs improvement',sc:effScore>70?'up':'dn',c:'pu'},
+  ]);
+
+  const gM=fd.filter(d=>d.g==='Male').length,gF=fd.filter(d=>d.g==='Female').length;
+  document.getElementById('lgGender').innerHTML=`<span><span class="sw" style="background:#2a78d6"></span>Male ${n?Math.round(gM/n*100):0}%</span><span><span class="sw" style="background:#1baf7a"></span>Female ${n?Math.round(gF/n*100):0}%</span>`;
+  mkChart('cGender',{type:'doughnut',data:{labels:['Male','Female'],datasets:[{data:[gM,gF],backgroundColor:['#2a78d6','#1baf7a'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{display:false}}}});
+
+  const ageCounts=AGES.map(a=>fd.filter(d=>d.ag===a).length);
+  mkChart('cAge',{type:'bar',data:{labels:AGES,datasets:[{data:ageCounts,backgroundColor:['#2a78d640','#2a78d665','#2a78d690','#2a78d6'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#88888818'},ticks:{font:{size:9}}},x:{grid:{display:false},ticks:{font:{size:9}}}}}});
+
+  const outPcts=[recovered,improved,critical].map(c=>n?Math.round(c/n*100):0);
+  document.getElementById('lgOutcome').innerHTML=`<span><span class="sw" style="background:#1baf7a"></span>Recovered ${outPcts[0]}%</span><span><span class="sw" style="background:#eda100"></span>Improved ${outPcts[1]}%</span><span><span class="sw" style="background:#e34948"></span>Critical ${outPcts[2]}%</span>`;
+  mkChart('cOutcome',{type:'doughnut',data:{labels:['Recovered','Improved','Critical'],datasets:[{data:[recovered,improved,critical],backgroundColor:['#1baf7a','#eda100','#e34948'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{display:false}}}});
+
+  const satCounts=SAT_NUMS.map(s=>fd.filter(d=>d.sat===s).length);
+  mkChart('cSatDist',{type:'bar',data:{labels:['1-Very Poor','2-Poor','3-Average','4-Good','5-Excellent'],datasets:[{data:satCounts,backgroundColor:['#e34948','#eb6834','#eda100','#1baf7a','#2a78d6'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#88888818'},ticks:{font:{size:9}}},x:{grid:{display:false},ticks:{font:{size:9}}}}}});
+
+  const topCondIdx=ca.reduce((bi,c,i)=>c.n>ca[bi].n?i:bi,0);
+  const topProcIdx=pa.reduce((bi,p,i)=>p.rev>pa[bi].rev?i:bi,0);
+  const worstSatIdx=pa.reduce((bi,p,i)=>p.n>0&&p.sat<pa[bi].sat?i:bi,0);
+  const highReadmIdx=ca.reduce((bi,c,i)=>c.n>0&&c.readm/c.n>ca[bi].readm/Math.max(ca[bi].n,1)?i:bi,0);
+  document.getElementById('ai0').innerHTML=`
+    <div class="ai-row"><span class="ai-icon" style="color:#10B981"><i class="ti ti-circle-check" aria-hidden="true"></i></span><div class="ai-txt"><b>Top condition:</b> ${CONDITIONS[topCondIdx]} — ${fmtN(ca[topCondIdx].n)} patients in selection</div></div>
+    <div class="ai-row"><span class="ai-icon" style="color:#0B84F3"><i class="ti ti-coin" aria-hidden="true"></i></span><div class="ai-txt"><b>Revenue leader:</b> ${PROCEDURES[topProcIdx]} — ${fmtINR(pa[topProcIdx].rev)}</div></div>
+    <div class="ai-row"><span class="ai-icon" style="color:#EF4444"><i class="ti ti-alert-triangle" aria-hidden="true"></i></span><div class="ai-txt"><b>High readmission:</b> ${CONDITIONS[highReadmIdx]} — ${Math.round(ca[highReadmIdx].readm/Math.max(ca[highReadmIdx].n,1)*100)}% rate</div></div>
+    <div class="ai-row"><span class="ai-icon" style="color:#F97316"><i class="ti ti-mood-sad" aria-hidden="true"></i></span><div class="ai-txt"><b>Lowest satisfaction:</b> ${PROCEDURES[worstSatIdx]} — experience review needed</div></div>`;
+
+  /* PAGE 2 – Financial */
+  mkKPI('kpi1',[
+    {l:'Total revenue',v:fmtINR(totalRev),s:'Primary KPI',sc:'nt',c:'bl'},
+    {l:'Revenue / patient',v:fmtINR(revPerPt),s:'Avg per admission',sc:'nt',c:'tl'},
+    {l:'Cost per day',v:fmtINR(costPerDay),s:'Avg daily cost',sc:'nt',c:'or'},
+    {l:'Top procedure rev',v:fmtINR(Math.max(...pa.map(p=>p.rev))),s:PROCEDURES[topProcIdx],sc:'up',c:'gn'},
+  ]);
+  mkHbar('revCond',CONDITIONS,ca.map(c=>c.rev),'#2a78d6',v=>fmtINRshort(v));
+  document.getElementById('tmProc').innerHTML=PROCEDURES.map((p,i)=>`<div class="tm-cell" style="background:${COLORS8[i]}"><div class="tm-l">${p}</div><div class="tm-v">${fmtINR(pa[i].rev)}</div></div>`).join('');
+  mkChart('cCostProc',{type:'bar',data:{labels:PROCEDURES,datasets:[{data:pa.map(p=>Math.round(p.cost)),backgroundColor:COLORS8,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>v>=100000?'₹'+(v/100000).toFixed(0)+'L':'₹'+(v/1000).toFixed(0)+'K',font:{size:9}},grid:{color:'#88888818'}},x:{ticks:{maxRotation:35,font:{size:9}},grid:{display:false}}}}});
+  const revTotProc=pa.map(p=>p.rev);
+  const revTotal=revTotProc.reduce((a,b)=>a+b,0)||1;
+  document.getElementById('lgRevContrib').innerHTML=PROCEDURES.map((p,i)=>`<span><span class="sw" style="background:${COLORS8[i]}"></span>${p.split(' ')[0]} ${Math.round(revTotProc[i]/revTotal*100)}%</span>`).join('');
+  mkChart('cRevContrib',{type:'doughnut',data:{labels:PROCEDURES,datasets:[{data:revTotProc,backgroundColor:COLORS8,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{display:false}}}});
+
+  /* PAGE 3 – Clinical */
+  mkKPI('kpi2',[
+    {l:'Recovery rate',v:fmtPct(recovRate),s:recovRate>65?'Above 65% target':'Below target',sc:recovRate>65?'up':'dn',c:'gn'},
+    {l:'Readmission rate',v:fmtPct(readmRate),s:readmRate<12?'Below threshold':'Exceeds 12%',sc:readmRate<12?'up':'dn',c:'rd'},
+    {l:'Critical patients',v:fmtN(critical),s:Math.round(critical/Math.max(n,1)*100)+'% of selection',sc:'nt',c:'or'},
+    {l:'Conditions tracked',v:'8',s:'All monitored',sc:'nt',c:'bl'},
+  ]);
+  mkHbar('condPat',CONDITIONS,ca.map(c=>c.n),'#2a78d6',v=>v.toString());
+  const recovRates=ca.map(c=>c.n>0?Math.round(c.recovered/c.n*100):0);
+  mkChart('cRecov',{type:'bar',data:{labels:CONDITIONS,datasets:[{data:recovRates,backgroundColor:recovRates.map(v=>v>=75?'#1baf7a':v>=60?'#eda100':'#e34948'),borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%',font:{size:9}},grid:{color:'#88888818'}},x:{ticks:{maxRotation:35,font:{size:9}},grid:{display:false}}}}});
+  const readmRates=ca.map(c=>c.n>0?Math.round(c.readm/c.n*100):0);
+  mkHeat('readmHeat',CONDITIONS,readmRates,Math.min(...readmRates),Math.max(...readmRates,1),'#1baf7a','#e34948');
+  document.getElementById('outcomeMatrix').innerHTML=ca.map((c,i)=>`<tr><td>${CONDITIONS[i]}</td><td style="text-align:center"><span class="pill pr">${c.recovered}</span></td><td style="text-align:center"><span class="pill pi">${c.improved}</span></td><td style="text-align:center"><span class="pill pc">${c.critical}</span></td></tr>`).join('');
+
+  /* PAGE 4 – Patient Experience */
+  mkKPI('kpi3',[
+    {l:'Avg satisfaction',v:avgSat.toFixed(1)+' / 5',s:avgSat>=4?'Good':avgSat>=3?'Average':'Needs attention',sc:avgSat>=4?'up':avgSat>=3?'nt':'dn',c:'bl'},
+    {l:'Best procedure',v:PROCEDURES[pa.reduce((bi,p,i)=>p.sat>pa[bi].sat?i:bi,0)].split(' ').slice(0,2).join(' '),s:Math.max(...pa.map(p=>p.sat)).toFixed(1)+' / 5',sc:'up',c:'gn'},
+    {l:'Lowest procedure',v:PROCEDURES[pa.reduce((bi,p,i)=>p.n>0&&p.sat<pa[bi].sat?i:bi,0)].split(' ').slice(0,2).join(' '),s:Math.min(...pa.filter(p=>p.n>0).map(p=>p.sat)).toFixed(1)+' / 5',sc:'dn',c:'rd'},
+    {l:'Excellent ratings',v:fmtPct(fd.filter(d=>d.sat===5).length/Math.max(n,1)*100),s:'Score 5 / 5',sc:'nt',c:'tl'},
+  ]);
+  const satByCond=ca.map(c=>c.n>0?Math.round(c.sat/c.n*10)/10:0);
+  mkHeat('satCondHeat',CONDITIONS,satByCond,2.5,5,'#e34948','#1baf7a');
+  mkHbar('satProc',PROCEDURES,pa.map(p=>Math.round(p.sat*10)/10),COLORS8,v=>v.toFixed(1)+'/5',5);
+  const satByAge=AGES.map(a=>{const rows=fd.filter(d=>d.ag===a);return rows.length?Math.round(rows.reduce((s,d)=>s+d.sat,0)/rows.length*10)/10:0});
+  mkChart('cSatAge',{type:'bar',data:{labels:AGES,datasets:[{data:satByAge,backgroundColor:['#2a78d640','#2a78d660','#2a78d680','#2a78d6'],borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:1,max:5,grid:{color:'#88888818'},ticks:{font:{size:9}}},x:{grid:{display:false},ticks:{font:{size:9}}}}}});
+  const satMrows=fd.filter(d=>d.g==='Male'),satFrows=fd.filter(d=>d.g==='Female');
+  const satMv=satMrows.length?satMrows.reduce((s,d)=>s+d.sat,0)/satMrows.length:0;
+  const satFv=satFrows.length?satFrows.reduce((s,d)=>s+d.sat,0)/satFrows.length:0;
+  document.getElementById('lgSatGender').innerHTML=`<span><span class="sw" style="background:#2a78d6"></span>Male ${satMv.toFixed(1)}</span><span><span class="sw" style="background:#1baf7a"></span>Female ${satFv.toFixed(1)}</span>`;
+  mkChart('cSatGender',{type:'doughnut',data:{labels:['Male','Female'],datasets:[{data:[satMrows.length,satFrows.length],backgroundColor:['#2a78d6','#1baf7a'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{display:false}}}});
+  const scatterPts=[1,2,3,4,5,6,7,8,9,10,12,14].map(los=>{const rows=fd.filter(d=>d.los===los);return rows.length?{x:los,y:Math.round(rows.reduce((s,d)=>s+d.sat,0)/rows.length*10)/10}:null}).filter(Boolean);
+  mkChart('cSatLos',{type:'scatter',data:{datasets:[{label:'Avg satisfaction',data:scatterPts,backgroundColor:'#2a78d680',pointRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'LOS (days)',font:{size:9}},grid:{color:'#88888818'},ticks:{font:{size:9}},min:0,max:16},y:{title:{display:true,text:'Satisfaction',font:{size:9}},min:1,max:5.5,grid:{color:'#88888818'},ticks:{font:{size:9}}}}}});
+
+  /* PAGE 5 – Operational */
+  mkKPI('kpi4',[
+    {l:'Efficiency score',v:Math.max(0,effScore),s:effScore>70?'Good performance':'Needs improvement',sc:effScore>70?'up':'dn',c:'bl'},
+    {l:'Avg length of stay',v:avgLos.toFixed(1)+' days',s:avgLos<7?'On track':'Above target',sc:avgLos<7?'up':'dn',c:'tl'},
+    {l:'Long stay patients',v:fmtPct(fd.filter(d=>d.stay==='Long Stay').length/Math.max(n,1)*100),s:'8+ days',sc:'nt',c:'or'},
+    {l:'Readmissions',v:fmtN(readmCount),s:fmtPct(readmRate)+' rate',sc:readmRate<12?'up':'dn',c:'rd'},
+  ]);
+  const losByCond=ca.map(c=>Math.round(c.los/Math.max(c.n,1)*10)/10);
+  mkHbar('losCond',CONDITIONS,losByCond,losByCond.map(v=>v>7?'#e34948':v>5?'#eda100':'#1baf7a'),v=>v.toFixed(1)+'d');
+  const losByProc=pa.map(p=>Math.round(p.los/Math.max(p.n,1)*10)/10);
+  mkChart('cLosProc',{type:'bar',data:{labels:PROCEDURES,datasets:[{data:losByProc,backgroundColor:losByProc.map(v=>v>=8?'#e34948':v>=6?'#eda100':'#1baf7a'),borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>v+'d',font:{size:9}},grid:{color:'#88888818'}},x:{ticks:{maxRotation:35,font:{size:9}},grid:{display:false}}}}});
+  const readmY=ca.map(c=>c.n>0?Math.round(c.readm/c.n*100):0);
+  const readmNo=readmY.map(v=>100-v);
+  mkChart('cReadmStack',{type:'bar',data:{labels:CONDITIONS,datasets:[{label:'Readmitted',data:readmY,backgroundColor:'#e34948',borderRadius:0},{label:'Not readmitted',data:readmNo,backgroundColor:'#1baf7a40',borderRadius:0}]},options:{responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true,ticks:{maxRotation:35,font:{size:9}},grid:{display:false}},y:{stacked:true,max:100,ticks:{callback:v=>v+'%',font:{size:9}},grid:{color:'#88888818'}}},plugins:{legend:{position:'top',labels:{font:{size:9},boxWidth:8}}}}});
+  const worstLosIdx=losByCond.indexOf(Math.max(...losByCond));
+  const worstReadmIdx=ca.reduce((bi,c,i)=>c.n>0&&c.readm/c.n>ca[bi].readm/Math.max(ca[bi].n,1)?i:bi,0);
+  const bestEffIdx=ca.reduce((bi,c,i)=>{const s=c.n>0?c.recovered/c.n*100-(c.readm/c.n*100)*2:0;const bs=ca[bi].n>0?ca[bi].recovered/ca[bi].n*100-(ca[bi].readm/ca[bi].n*100)*2:0;return s>bs?i:bi},0);
+  const savingsINR=Math.round((readmRate-12)*Math.max(n,1)*avgCost/100);
+  document.getElementById('ai4').innerHTML=`
+    <div class="ai-row"><span class="ai-icon" style="color:#F97316"><i class="ti ti-alert-triangle" aria-hidden="true"></i></span><div class="ai-txt"><b>Reduce LOS:</b> ${CONDITIONS[worstLosIdx]} avg ${losByCond[worstLosIdx].toFixed(1)} days — protocol review recommended</div></div>
+    <div class="ai-row"><span class="ai-icon" style="color:#EF4444"><i class="ti ti-refresh" aria-hidden="true"></i></span><div class="ai-txt"><b>Readmission risk:</b> ${CONDITIONS[worstReadmIdx]} — ${Math.round(ca[worstReadmIdx].readm/Math.max(ca[worstReadmIdx].n,1)*100)}% rate, discharge planning gap</div></div>
+    <div class="ai-row"><span class="ai-icon" style="color:#10B981"><i class="ti ti-trending-up" aria-hidden="true"></i></span><div class="ai-txt"><b>Best performer:</b> ${CONDITIONS[bestEffIdx]} — high recovery, low readmission</div></div>
+    <div class="ai-row"><span class="ai-icon" style="color:#0B84F3"><i class="ti ti-target" aria-hidden="true"></i></span><div class="ai-txt"><b>Target:</b> Reducing readmission to 12% saves est. ${savingsINR>0?fmtINR(savingsINR):'₹0'} annually</div></div>`;
+}
+
+Chart.defaults.font.size=11;
+update();
+</script>
